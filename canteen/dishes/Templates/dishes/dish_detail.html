@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow-sm">
+  {% if dish.image %}
+  <img src="{{ dish.image.url }}" class="card-img-top" alt="{{ dish.name }}" style="max-height:350px; object-fit:cover;">
+     {% endif %} 
+  <div class="card-body">
+    <h3>{% if dish.is_veg %}🟢 Veg{% else %}🔴 Non-Veg{% endif %} | {{ dish.name }}</h3>
+    <h4 class="text-success">₹{{ dish.price }}</h4>
+    <p class="text-muted">{{ dish.category|default:"General" }} | added by {{ dish.added_by.username }} | {{ dish.created_at|date:"d M Y" }}</p>
+    <p>{{ dish.description|linebreaks }}</p>
+
+    <form method="post" action="{% url 'dish_like' dish.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button class="btn {% if user in dish.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %}">
+        ❤️ {{ dish.likes.count }} likes
+      </button>
+    </form>
+
+    <a href="{% url 'dish_list' %}" class="btn btn-secondary">Back</a>
+    {% if user == dish.added_by %}
+      <a href="{% url 'dish_update' dish.pk %}" class="btn btn-warning">Edit</a>
+      <a href="{% url 'dish_delete' dish.pk %}" class="btn btn-dark">Delete</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

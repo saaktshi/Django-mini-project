@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% if star %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center">
+  <div>🏆 <b>Dish of the Day:</b>
+    <a href="{% url 'dish_detail' star.pk %}">{{ star.name }}</a>
+    — ₹{{ star.price }}</div>
+  <span class="badge bg-danger">❤️ {{ star.like_count }} likes</span>
+</div>
+{% endif %}
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search dish...">
+  </div>
+  <div class="col-md-2">
+    <select name="cat" class="form-select">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if cat == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="sort" class="form-select">
+      <option value="">Newest</option>
+      <option value="top" {% if sort == 'top' %}selected{% endif %}>Most liked</option>
+      <option value="cheap" {% if sort == 'cheap' %}selected{% endif %}>Cheapest</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex align-items-center">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="veg" value="1" id="veg" {% if veg == '1' %}checked{% endif %}>
+      <label class="form-check-label" for="veg">Veg only</label>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-warning w-100">Filter</button>
+  </div>
+</form>
+
+<div class="row">
+{% for dish in dishes %}
+  <div class="col-md-4 mb-3">
+    <div class="card h-100 shadow-sm">
+      {% if dish.image %}
+         <img src="{{ dish.image.url }}" class="card-img-top" alt="{{ dish.name }}" style="height:180px; object-fit:cover;">
+            {% else %}
+           <div class="bg-secondary-subtle d-flex align-items-center justify-content-center" style="height:180px; font-size:3rem;">🍽️</div>
+               {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">
+          {% if dish.is_veg %}🟢{% else %}🔴{% endif %}
+          <a href="{% url 'dish_detail' dish.pk %}" class="text-decoration-none">{{ dish.name }}</a>
+        </h5>
+        <p class="card-text">{{ dish.description|truncatewords:12 }}</p>
+        <span class="badge bg-secondary">{{ dish.category|default:"General" }}</span>
+        <span class="fw-bold ms-2">₹{{ dish.price }}</span>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">by {{ dish.added_by.username }}</small>
+        <form method="post" action="{% url 'dish_like' dish.pk %}" class="m-0">
+          {% csrf_token %}
+          <button class="btn btn-sm {% if user in dish.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %}">
+            ❤️ {{ dish.like_count }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <p class="text-muted">No dishes found. Be the first to add one!</p>
+{% endfor %}
+</div>
+{% endblock %}
